@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opération Flocon</title>
+<meta name="claude:search" content="Appli de voyage installable pour un road trip d'hiver en train et en bus de Paris à Vienne, du 8 au 21 décembre. Programme du jour modifiable, banque d'activités par ville à ajouter au programme, transports, logements, prix, applis, réponses aux questions pratiques, dépenses partagées, lexique et checklist. Style carnet de billets de train de nuit avec flocons.">
+<meta name="theme-color" content="#0b1426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flocon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: complice, pratique, lisible d'un coup d'œil dans le métro
+   IDEA: un portefeuille de billets de train de nuit ; chaque jour est un billet qu'on remplit
+   PICTURE: le billet du jour en haut, la ligne du trajet et le programme modifiable
+   COLOUR+TYPE: nuit #0b1426, neige, or #fbbf24, une couleur par ville ; Barlow Condensed + Barlow
+   LAYOUT: une colonne de 760px max, barre d'onglets en bas */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0b1426);--card:light-dark(#ffffff,#121d33);--ink:light-dark(#0f172a,#e8eef8);--mute:light-dark(#5b6678,#93a1b8);--line:light-dark(#d9e0ea,#22304b);--gold:#fbbf24;--night:#0b1426}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.k{color:var(--mute);font-size:14px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--c,#0ea5e9);border-color:transparent;color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--night);color:#e8eef8;padding:calc(16px + env(safe-area-inset-top)) 0 22px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,#1d3a6e 0,transparent 55%)}
+.top .wrap{position:relative}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.brand h1{font-size:clamp(30px,7vw,44px)}
+.brand span{color:var(--gold);font-weight:600;font-size:14px;white-space:nowrap}
+.flake{position:absolute;color:#fff;opacity:.12;pointer-events:none}
+</style>
+<header class="top">
+  <span class="flake" style="top:14px;right:12%;font-size:22px">❄</span><span class="flake" style="top:62px;right:32%;font-size:14px">❄</span><span class="flake" style="bottom:8px;right:5%;font-size:34px">❄</span>
+  <div class="wrap">
+    <div class="brand"><h1>Opération Flocon</h1><span>8 → 21 déc. 2026</span></div>
+    <div style="color:#93a1b8;font-size:15px">Théo &amp; Lana · Berlin · Wrocław · Cracovie · Jasná · Prague · Vienne</div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:150px;text-align:center;text-decoration:none;padding:9px 2px;font-size:12.5px;font-weight:600;color:var(--mute);min-height:58px}
+nav.tabs a b{display:block;font-size:19px;line-height:1.25;font-weight:400}
+nav.tabs a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.pills a,.pills button{flex:none;text-decoration:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:15px;background:var(--card);min-height:40px;cursor:pointer}
+.pills .on{background:var(--c,#0f172a);color:#fff;border-color:var(--c,#0f172a)}
+section.view{display:none;padding:16px 0 30px}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h3{font-size:22px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c,#64748b) 16%,transparent);color:var(--c,#64748b);white-space:nowrap}
+.alert{border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);padding:10px 14px;border-radius:10px;margin:10px 0;font-size:15px}
+h2.big{font-size:34px}
+</style>
+<nav class="tabs" id="tabs">
+  <a href="#aujourdhui" data-v="aujourdhui"><b>☀</b>Jour</a>
+  <a href="#itineraire" data-v="itineraire"><b>⇢</b>Itinéraire</a>
+  <a href="#berlin" data-v="ville"><b>⌂</b>Villes</a>
+  <a href="#idees" data-v="idees"><b>✦</b>Idées</a>
+  <a href="#plus" data-v="plus"><b>☰</b>Plus</a>
+</nav>
+
+<main class="wrap">
+
+<style>
+.ticket{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 30px -18px #0008}
+.ticket .head{background:var(--c);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:flex-end}
+.ticket .head h2{font-size:clamp(34px,9vw,52px)}
+.ticket .head .d{text-align:right;font-weight:600;white-space:nowrap}
+.ticket .head .d small{display:block;opacity:.85;font-weight:500;white-space:normal}
+.route{display:flex;align-items:center;padding:14px 18px 6px}
+.route i{flex:1;height:3px;background:var(--line)}.route i.done{background:var(--gold)}
+.route span{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
+.route span.done{background:var(--gold)}.route span.now{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.rlab{display:flex;justify-content:space-between;padding:0 8px 12px;font-size:11.5px;color:var(--mute)}
+.perf{border-top:2px dashed var(--line);margin:0 14px}
+.tl{list-style:none;margin:0;padding:6px 14px 10px}
+.tl li{display:grid;grid-template-columns:80px 1fr auto;gap:10px;padding:10px 4px;border-top:1px solid var(--line);align-items:start}
+.tl li:first-child{border-top:0}
+.tl time{font-family:"Barlow Condensed";font-weight:700;font-size:20px;color:var(--c);white-space:nowrap}
+.tl .added{font-size:12px;color:var(--c);font-weight:600}
+.tl .ed{display:none;gap:4px}
+.editing .tl .ed{display:flex}
+.editing .tl time{display:none}.tl .ti{display:none;width:76px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.editing .tl .ti{display:block}
+.ed button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.night{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;background:color-mix(in srgb,var(--c) 8%,transparent);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.row>*{flex:1}
+.addf{display:none;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+.editing .addf{display:flex}
+.addf input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+</style>
+<section class="view" id="v-aujourdhui">
+  <div id="today"></div>
+  <div class="row"><button class="btn" id="prev">← Veille</button><button class="btn" id="now">Aujourd'hui</button><button class="btn" id="next">Lendemain →</button></div>
+  <div id="todayExtra"></div>
+</section>
+
+<style>
+.itin{list-style:none;padding:0;margin:0}
+.itin li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.itin .dt{font-family:"Barlow Condensed";font-weight:700;font-size:22px;line-height:1}
+.itin .dt small{display:block;font-family:Barlow;font-weight:500;font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.nw{white-space:nowrap}.num{text-align:right;white-space:nowrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:#0ea5e9}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-itineraire">
+  <h2 class="big">14 jours, 6 étapes, 5 pays</h2>
+  <p class="k">Touchez un jour pour ouvrir son programme.</p>
+  <ul class="itin" id="itin"></ul>
+  <div class="card">
+    <h3>Tous les trajets</h3>
+    <p class="k" style="margin-top:0">Cochez « pris » quand le billet est acheté.</p>
+    <table class="stack" id="legs"><thead><tr><th>Date</th><th>Trajet</th><th>Horaires</th><th>Prix</th><th>Pris</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<style>
+.vhead{border-radius:18px;padding:18px;color:#fff;background:var(--c);margin-top:4px}
+.vhead h2{font-size:clamp(36px,9vw,54px)}.vhead p{margin:4px 0 0;opacity:.92}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.grid2 .card{margin:0}
+.apps{display:flex;flex-wrap:wrap;gap:8px}
+.apps span{padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:14px}
+details.q{border-top:1px solid var(--line);padding:12px 0}
+details.q:first-of-type{border-top:0}
+details.q summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:28px}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::after{content:"+";color:var(--mute);font-size:20px;line-height:1}
+details.q[open] summary::after{content:"−"}
+details.q p{margin:8px 0 0}
+</style>
+<section class="view" id="v-ville">
+  <div class="pills" id="citybar"></div>
+  <div id="city"></div>
+</section>
+
+<style>
+.acts{list-style:none;margin:0;padding:0}
+.acts li{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.acts li:first-child{border-top:0}
+.acts .n{font-weight:600;font-size:17px}
+.acts .p{white-space:nowrap;font-weight:600;color:var(--c)}
+.acts .d{grid-column:1/-1;color:var(--ink);font-size:15px}
+.acts .m{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acts .m .btn{min-height:38px;margin-left:auto}
+.acts .in{color:#059669;font-weight:600;font-size:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.filters button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--bg)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+dialog select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+</style>
+<section class="view" id="v-idees">
+  <h2 class="big">Banque d'activités</h2>
+  <p class="k">Toutes les idées par ville. « Ajouter » les glisse dans le programme du jour choisi, au bon moment. Prix indicatifs, à vérifier sur place.</p>
+  <div class="pills" id="ideabar"></div>
+  <div class="filters" id="filters"></div>
+  <div class="card" id="ideas"></div>
+</section>
+
+<style>
+.sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.sub a{display:block;text-decoration:none;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.sub a small{display:block;color:var(--mute);font-weight:500}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.exf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exf input,.exf select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.exf .w{grid-column:1/-1}
+.big-n{font-family:"Barlow Condensed";font-size:40px;font-weight:700;line-height:1}
+</style>
+<section class="view" id="v-plus">
+  <div class="sub">
+    <a href="#questions">Questions<small>tout ce qu'on va se demander</small></a>
+    <a href="#depenses">Dépenses<small>qui doit combien</small></a>
+    <a href="#checklist">À faire<small>réservations restantes</small></a>
+    <a href="#lexique">Lexique<small>5 langues</small></a>
+    <a href="#urgences">Urgences<small>112, contacts</small></a>
+    <a href="#sac">Le sac<small>avant chaque départ</small></a>
+  </div>
+  <div id="plusBody"></div>
+</section>
+
+</main>
+
+<dialog id="dlg">
+  <h3 id="dlgT" style="font-size:24px">Ajouter</h3>
+  <p class="k" id="dlgS" style="margin:4px 0 0"></p>
+  <label for="dlgDay">Quel jour ?</label><select id="dlgDay"></select>
+  <label for="dlgTime">Quand ? (ex. 14h30, Matin, Soir)</label><input id="dlgTime" placeholder="Après-midi">
+  <div class="row" style="margin-top:16px"><button class="btn" id="dlgNo">Annuler</button><button class="btn pri" id="dlgOk" style="--c:#0ea5e9">Ajouter au programme</button></div>
+</dialog>
+
+<script>
+{
+const C={paris:"#475569",berlin:"#0284c7",wroclaw:"#e11d48",cracovie:"#d97706",jasna:"#059669",prague:"#4f46e5",vienne:"#7c3aed"};
+const ORDER=["berlin","wroclaw","cracovie","jasna","prague","vienne"];
+const store={get(k,d){try{const v=localStorage.getItem("flocon:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("flocon:"+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const localISO=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+
+/* ---------- Programme de base ---------- */
+const DAYS=[
+{d:"2026-12-08",j:"Mar. 8",c:"paris",t:"Départ",items:[["18h30","Dîner avant de partir, gourde remplie"],["19h55","Être à Paris Porte Maillot (30 min avant)"],["20h25","FlixBus de nuit → Berlin, gare routière centrale (ZOB)"]],n:"Dans le bus"},
+{d:"2026-12-09",j:"Mer. 9",c:"berlin",t:"Berlin, côté Est",items:[["9h00","Arrivée à la gare routière ZOB. Billet 24 h AB (11,20 €) dans BVG Tickets"],["9h30","Métro ou Bolt jusqu'à l'Upper Room Hotel (Kurfürstendamm), sacs à la réception, petit déj'"],["10h30","U-Bahn U1 depuis Kurfürstendamm → Warschauer Straße (~30 min)"],["11h00","East Side Gallery et pont Oberbaum"],["12h30","Déjeuner à Friedrichshain ou Kreuzberg"],["14h00","Gendarmenmarkt et son marché de Noël"],["15h00","Mémorial de l'Holocauste, puis porte de Brandebourg au coucher du soleil (~16h)"],["16h30","Retour à l'hôtel : check-in (dès 15h), douche, sieste"],["19h30","Marché de Noël de la Breitscheidplatz et KaDeWe"]],n:"Upper Room Hotel"},
+{d:"2026-12-10",j:"Jeu. 10",c:"berlin",t:"Mitte et le Mur",items:[["9h30","Racheter un billet 24 h AB (il couvre aussi vendredi matin)"],["10h00","Île aux Musées et Berliner Dom"],["12h00","Alexanderplatz, tour de la télé, marché du Roten Rathaus"],["14h30","Topographie de la Terreur et Checkpoint Charlie"],["Soir","Reichstag si créneau réservé, puis marché du RAW et bars de Friedrichshain"]],n:"Upper Room Hotel"},
+{d:"2026-12-11",j:"Ven. 11",c:"wroclaw",t:"Cap sur la Pologne",items:[["7h45","Check-out, S-Bahn S5 ou S7 depuis Zoologischer Garten ou Savignyplatz → Ostkreuz (~25 min)"],["8h28","Train Berlin Ostkreuz → Wrocław Główny, via Dresde et Görlitz"],["13h53","Arrivée, sacs au Starter III (check-in dès 14h)"],["14h30","Chasse aux nains en bronze dans la vieille ville"],["Soir","Ostrów Tumski et l'allumeur de réverbères, puis marché de Noël"]],n:"Starter III"},
+{d:"2026-12-12",j:"Sam. 12",c:"wroclaw",t:"Wrocław",items:[["11h30","Check-out du Starter III (sacs à la réception)"],["Matin","Hala Targowa, île Słodowa, cafés de Nadodrze"],["Midi","Pierogi dans un bar mleczny"],["Soir","Rynek et place Solny illuminés, grzaniec"]],n:"⚠ Nuit à réserver"},
+{d:"2026-12-13",j:"Dim. 13",c:"cracovie",t:"Cracovie",items:[["9h10","Train direct Wrocław → Kraków Główny"],["11h56","Arrivée. Tram ou Bolt (~15 min) jusqu'au studio, sacs"],["Après-midi","Rynek Główny, Halle aux draps, marché de Noël"]],n:"Old Town Stage"},
+{d:"2026-12-14",j:"Lun. 14",c:"cracovie",t:"Sous terre et royal",items:[["Matin","Mine de sel de Wieliczka (train 20-25 min)"],["Après-midi","Colline du Wawel et bords de la Vistule"],["Soir","Lessive, dîner"]],n:"Old Town Stage"},
+{d:"2026-12-15",j:"Mar. 15",c:"cracovie",t:"Kazimierz",items:[["Journée","Kazimierz et Podgórze : synagogues, cours cachées"],["Soir","Zapiekanka place Nowy, bars des cours. Sacs prêts pour le ski"]],n:"Old Town Stage"},
+{d:"2026-12-16",j:"Mer. 16",c:"jasna",t:"Montée au ski",items:[["Matin","FlixBus Cracovie → Poprad (~3 h)"],["Midi","Train Poprad → Liptovský Mikuláš, puis bus → Jasná"],["Fin d'ap.-m.","Check-in au pied des pistes, location du matériel"],["Soir","Après-ski et dîner : halušky, kapustnica"]],n:"Apartmány Perly"},
+{d:"2026-12-17",j:"Jeu. 17",c:"jasna",t:"Ski puis bains",items:[["Matin","Check-out, sacs à la bagagerie"],["9h00","Sur les pistes, faciles d'abord"],["16h00","Rendre le matériel, bus → Liptovský Mikuláš"],["17h00","Tatralandia, bains chauds"],["Soir","Dîner en ville, puis gare"],["~0h30","Train de nuit → Praha hl.n."]],n:"Dans le train"},
+{d:"2026-12-18",j:"Ven. 18",c:"prague",t:"Prague",items:[["~7h30","Arrivée à Praha hl.n. Billet 24 h (140 CZK) dans PID Lítačka"],["Matin","Sacs chez Thomas, vieille ville, horloge astronomique"],["Soir","Marché de la Vieille-Ville, hospoda avec Thomas"]],n:"Chez Thomas"},
+{d:"2026-12-19",j:"Sam. 19",c:"prague",t:"Prague",items:[["Aube","Pont Charles au lever du soleil"],["Matin","Château de Prague, tram 22 arrêt Pražský hrad"],["Après-midi","Malá Strana, Strahov, bière avec vue"],["Soir","Les adresses de Thomas"]],n:"Chez Thomas"},
+{d:"2026-12-20",j:"Dim. 20",c:"vienne",t:"Vienne",items:[["~7h37","Train Praha hl.n. → Wien Hbf (~4h12)"],["~12h00","Sacs au St Christopher's, déjeuner"],["Après-midi","Schönbrunn et son marché de Noël"],["Fin d'ap.-m.","Café viennois, Sachertorte"],["Soir","Rathausplatz, marché et patinoire. Coucher tôt"]],n:"St Christopher's"},
+{d:"2026-12-21",j:"Lun. 21",c:"paris",t:"Retour",items:[["~4h30","8 min à pied jusqu'à Wien Hbf, train pour l'aéroport (~20 min)"],["~5h15","À l'aéroport, sac bandoulière rangé dans le sac à dos"],["6h15","Vol Vienne → Paris-Beauvais"],["8h20","Navette Beauvais → Porte Maillot (~1h15)"]],n:"À la maison"}
+];
+
+const LEGS=[
+["Mar. 8","Paris Porte Maillot → Berlin ZOB","20h25 → 9h00","FlixBus","bus"],
+["Ven. 11","Berlin Ostkreuz → Wrocław Gł.","8h28 → 13h53","95,98 € à 2","w"],
+["Dim. 13","Wrocław Gł. → Kraków Gł.","9h10 → 11h56","~91 € à 2","kr"],
+["Mer. 16","Kraków → Poprad (FlixBus), train → Liptovský Mikuláš, bus → Jasná","matin → fin d'ap.-m.","~40 €/pers.","j"],
+["Jeu. 17","Liptovský Mikuláš → Praha hl.n. (nuit)","~0h30 → ~7h30","45,80 € à 2","n"],
+["Dim. 20","Praha hl.n. → Wien Hbf","~7h37 → 11h49","~15-30 €/pers.","v"],
+["Lun. 21","Wien Hbf → aéroport VIE","~4h30","5,50 €","a"],
+["Lun. 21","Vienne → Paris-Beauvais","6h15 → 8h20","30 €","f"],
+["Lun. 21","Beauvais → Paris Porte Maillot","~9h00 → ~10h15","17,90 €","s"]
+];
+
+/* ---------- Villes ---------- */
+const CITIES={
+berlin:{n:"Berlin",p:"Allemagne · 9 → 11 déc.",acc:["Upper Room Hotel Kurfürstendamm","Kurfürstendamm (itinéraire dans l'appli Booking)","129,60 € les 2 nuits (9 → 11 déc.)","Arrivée dès 15h, départ avant 11h. Sacs à la réception le matin"],
+ money:"Euro. Garder 20-30 € en cash : beaucoup de petits bars, Spätis et stands ne prennent pas la carte.",apps:["BVG Tickets","DB Navigator","Google Maps","Bolt"],
+ tr:[["Ticket conseillé","Billet 24 h zone AB, 11,20 €. Un mercredi à l'arrivée, un jeudi vers 9h30"],["Billet simple","4 € (AB), valable 2 h dans un sens"],["Composter ?","Appli : non. Billet papier : oui, dans les machines du quai"],["Arrivée","ZOB → hôtel : Bolt ~10 min, ou métro (itinéraire dans Booking › Obtenir l'itinéraire)"],["Départ ven. 11","Partir vers 7h45 : S-Bahn S5 ou S7 depuis Zoologischer Garten ou Savignyplatz → Ostkreuz (~25 min)"]],
+ food:"Currywurst à un stand, döner (Mustafa's à Kreuzberg), Glühwein et Bratwurst au marché.",
+ qs:[["On peut entrer dans le Reichstag sans réserver ?","Non : inscription sur bundestag.de pour un créneau, puis carte d'identité à l'entrée. Gratuit, dernière entrée 21h45."],["On peut déposer les sacs le matin ?","Demandez à la réception en arrivant : le check-in n'est qu'à partir de 15h."],["Pourquoi on paie une tasse au marché ?","C'est la consigne (Pfand) : rendez la tasse pour être remboursés, ou gardez-la."],["On traverse au rouge ?","Non, même sans voiture : mal vu, et amende possible."],["Les contrôles, c'est fréquent ?","Oui, par des contrôleurs en civil. Sans billet valable, environ 60 €."]]},
+wroclaw:{n:"Wrocław",p:"Pologne · 11 → 13 déc.",acc:["Starter III (nuit du 11 au 12) · nuit du 12 à réserver","Adresse dans l'appli Booking","61,78 € la nuit du 11","Arrivée dès 14h, départ avant 11h30"],
+ money:"Zloty (PLN), 1 € ≈ 4,2 zł. Toujours payer en zlotys quand le terminal propose « en euros ».",apps:["Jakdojade","Bolt","PKP Intercity","Google Maps"],
+ tr:[["Ticket conseillé","Aucun : le centre se fait à pied (Rynek à ~20 min)"],["Si besoin","Tram : ticket dans Jakdojade. Bolt pour pas cher"],["Départ dim. 13","Train de 9h10 depuis Wrocław Główny"]],
+ food:"Pierogi dans un bar mleczny, oscypek grillé à la confiture d'airelles, grzaniec, bières artisanales autour du Rynek.",
+ qs:[["Il faut changer de l'argent ?","Pas besoin, la carte marche presque partout. Pour du cash, distributeur de banque, pas Euronet (frais élevés)."],["Le terminal propose « EUR » ou « PLN » ?","Toujours PLN."],["Où manger pas cher ?","Dans un bar mleczny : pierogi et soupes pour quelques euros."]]},
+cracovie:{n:"Cracovie",p:"Pologne · 13 → 16 déc.",acc:["Old Town Stage, The Studio Suite Quartet","al. Krasińskiego 20, 3e étage","101 € les 3 nuits","Check-in dès 15h : prévenir l'hôte de l'arrivée vers midi"],
+ money:"Zloty (PLN). Fuir les bureaux de change (kantor) de la grand-place.",apps:["Jakdojade","Bolt","Google Maps"],
+ tr:[["Arrivée","Kraków Główny → tram ou Bolt, ~15 min"],["En ville","À pied : Rynek ~12 min, Wawel ~10 min, Kazimierz ~20 min"],["Wieliczka","Train depuis la gare centrale, 20-25 min"],["Départ mer. 16","FlixBus pour Poprad : arrêt exact sur le billet"]],
+ food:"Zapiekanka place Nowy, obwarzanek des chariots bleus, pierogi, żurek servi dans du pain.",
+ qs:[["On fait une lessive où ?","Dans le studio s'il y a une machine (demandez), sinon laverie ou lavabo."],["Wieliczka, il faut réserver ?","Oui, créneau du matin sur bilety.kopalnia.pl."],["Le dimanche, c'est ouvert ?","Beaucoup de magasins ferment le dimanche en Pologne. Restos, marché et supérettes de gare restent ouverts."],["Un tour en voiturette ?","Refusez, très cher."]]},
+jasna:{n:"Jasná",p:"Slovaquie · 16 → 17 déc.",acc:["Apartmány Perly Jasná, Chopok","Demänovská Dolina 516, au pied des pistes","104 € la nuit","Accès skis aux pieds. Bagagerie à demander pour le 17"],
+ money:"Euro, comme en France.",apps:["FlixBus","cp.sk (trains et bus)","Google Maps"],
+ tr:[["Aller","FlixBus Cracovie → Poprad (~3 h), train → Liptovský Mikuláš (~45 min), bus → Jasná (~30 min)"],["Retour jeu. 17","Bus Jasná → Liptovský Mikuláš, Tatralandia, puis gare"],["Train de nuit","~0h30 depuis Liptovský Mikuláš, arrivée Prague ~7h30"]],
+ food:"Bryndzové halušky, kapustnica, lokše, vin chaud, medovina, Kofola.",
+ qs:[["On peut skier en jean ?","Non. Jogging ou collant thermique sous le surpantalon étanche."],["Et le genou ?","Pistes faciles, genouillère, on arrête à la première douleur."],["À quelle heure ferme le loueur ?","À vérifier en arrivant le mercredi, pour récupérer le matériel le soir."],["Où laisser les sacs jeudi ?","Bagagerie du logement, puis casiers à Tatralandia."],["Le train de nuit s'arrête à Liptovský Mikuláš ?","Oui, environ 45 min après Poprad. Vérifiez l'heure et la couchette sur le billet."]]},
+prague:{n:"Prague",p:"Tchéquie · 18 → 20 déc.",acc:["Chez Thomas","Adresse à demander à Thomas","0 € : on lui paie un resto","Arrivée vers 7h30 : prévenir Thomas"],
+ money:"Couronne (CZK), 1 € ≈ 25 CZK. Fuir les bureaux de change « 0 % commission ».",apps:["PID Lítačka","Bolt","Google Maps"],
+ tr:[["Ticket conseillé","Billet 24 h, 140 CZK (~5,60 €), dans PID Lítačka"],["Autres","30 min : 36 CZK · 90 min : 46 CZK"],["Arrivée","Praha hl.n. est sur le métro C"],["Château","Tram 22, arrêt Pražský hrad"],["Départ dim. 20","Partir ~45 min avant le train de ~7h37"]],
+ food:"Bière pression en hospoda (Lokál), svíčková, goulash, smažený sýr, svařák au marché.",
+ qs:[["Le trdelník ?","Invention pour touristes : une fois pour la photo."],["On mange sur la grand-place ?","Non, c'est cher. Demandez les adresses à Thomas."],["Il faut des couronnes en cash ?","Un peu pour les stands. Sinon carte, toujours en CZK."]]},
+vienne:{n:"Vienne",p:"Autriche · 20 → 21 déc.",acc:["St Christopher's Vienna","Columbusgasse 16, Favoriten","112,84 € (confirmée)","Réception 24h/24. Vérifier que c'est une chambre double privée"],
+ money:"Euro. La ville la plus chère : stands du marché et supermarchés Billa, Spar.",apps:["WienMobil","ÖBB","Google Maps"],
+ tr:[["Arrivée","Wien Hbf, sortie côté Favoriten, 8 min à pied"],["En ville","Ticket simple 3,20 €. Stephansplatz ~10 min en U1, Schönbrunn ~25 min"],["Aéroport lun. 21","Train ~20 min, 5,50 €. Viser l'aéroport vers 5h15, horaire à vérifier la veille sur oebb.at"]],
+ food:"Wiener Schnitzel dans un Beisl, Punsch et Maroni au marché, Sachertorte et Apfelstrudel au café.",
+ qs:[["Le dimanche, c'est fermé ?","Les magasins oui. Marchés, cafés et musées restent ouverts."],["Le sac passe dans l'avion ?","Un 30-40 L dépasse souvent le petit bagage gratuit des low cost : vérifiez le bagage cabine, et rangez le sac bandoulière dedans."],["La batterie externe en avion ?","En cabine uniquement."]]}
+};
+
+/* ---------- Banque d'activités : [id, nom, prix, durée, tags, description] ---------- */
+const T={g:"Gratuit",c:"Au chaud",s:"Le soir",f:"Manger / boire",i:"Incontournable",x:"Insolite"};
+const ACTS={
+berlin:[
+["b1","East Side Gallery","Gratuit","1 h","gi","1,3 km de Mur peint le long de la Spree, avec le baiser Brejnev-Honecker. De jour."],
+["b2","Porte de Brandebourg","Gratuit","20 min","gi","Le symbole de la ville, plus beau illuminé à la tombée de la nuit."],
+["b3","Mémorial de l'Holocauste","Gratuit","30 min","gi","2 711 stèles de béton à traverser, centre d'information souterrain."],
+["b4","Coupole du Reichstag","Gratuit","1 h","gics","Vue sur Berlin depuis la coupole de verre. Inscription obligatoire sur bundestag.de, carte d'identité."],
+["b5","Île aux Musées et Berliner Dom","Gratuit dehors","1-3 h","ic","Cinq musées sur une île. Le Dom (cathédrale) est payant, avec montée à la coupole."],
+["b6","Tour de la télé (Fernsehturm)","≈ 27,50 €","1 h","ci","Vue à 203 m sur tout Berlin, superbe de nuit."],
+["b7","Topographie de la Terreur","Gratuit","1 h","gc","Expo sur l'ancien siège de la Gestapo et morceau de Mur."],
+["b8","Checkpoint Charlie","Gratuit","20 min","g","L'ancien poste-frontière américain. Très touristique, vite vu."],
+["b9","Mémorial du Mur, Bernauer Straße","Gratuit","1 h","gi","Le meilleur endroit pour comprendre le Mur : tronçon conservé, no man's land, tour d'observation."],
+["b10","DDR Museum","≈ 15 €","1 h 30","cx","Musée interactif sur la vie en RDA, face à l'Île aux Musées."],
+["b11","Marché du Gendarmenmarkt","Quelques €","1 h","fs","Le plus chic des marchés de Noël, sur la plus belle place."],
+["b12","Marché du Roten Rathaus","Gratuit","1 h","gfs","Grande roue et patinoire au pied de la tour de télé."],
+["b13","Marché historique du RAW","Gratuit","1 h","gfsx","Ambiance médiévale à Friedrichshain, puis bars du quartier."],
+["b14","Breitscheidplatz et église du Souvenir","Gratuit","1 h","gfs","Marché de Noël autour de l'église bombardée laissée en ruine, près de l'hôtel."],
+["b15","KaDeWe","Gratuit","1 h","cf","Le grand magasin mythique, étage gastronomique au 6e."],
+["b16","Tempelhofer Feld","Gratuit","1 h","gx","L'ancien aéroport devenu immense parc : on marche sur les pistes."],
+["b17","Döner chez Mustafa's","≈ 7 €","45 min","f","Le kebab le plus célèbre de Berlin, Mehringdamm. File longue mais rapide."],
+["b18","Currywurst","≈ 4 €","15 min","f","Le classique berlinois, debout à un stand."],
+["b19","Markthalle Neun","Variable","1 h","cf","Halles couvertes de Kreuzberg, street food."],
+["b20","Bars de Friedrichshain et Kreuzberg","Prix d'une bière","Soirée","fs","Les quartiers de la nuit berlinoise, autour de Warschauer Straße et Kottbusser Tor."]],
+wroclaw:[
+["w1","Chasse aux nains","Gratuit","1-2 h","gix","Des centaines de nains en bronze cachés dans la ville. Défi : 20 photos."],
+["w2","Marché de Noël du Rynek","Gratuit","1-2 h","gfis","Environ 250 chalets, maison de conte de fées avec plateforme panoramique."],
+["w3","Ostrów Tumski au crépuscule","Gratuit","1 h","gisx","L'île de la Cathédrale, où un allumeur allume encore les réverbères à gaz à la main."],
+["w4","Panorama de Racławice","≈ 8 €","1 h","cx","Peinture panoramique géante à 360° d'une bataille de 1794."],
+["w5","Aula Leopoldina (université)","≈ 6 €","45 min","c","Salle baroque spectaculaire, et vue depuis la tour mathématique."],
+["w6","Hala Targowa","Gratuit","45 min","gcf","Les halles couvertes, pour grignoter local."],
+["w7","Île Słodowa et Nadodrze","Gratuit","1-2 h","gx","Petite île sur l'Oder et quartier bohème, cafés et street art."],
+["w8","Halle du Centenaire","Gratuit dehors","45 min","g","Bâtiment classé à l'UNESCO, en tram."],
+["w9","Bar mleczny","≈ 5 €","45 min","cf","Cantine traditionnelle : pierogi, soupes, plats du jour."],
+["w10","Brasseries du Rynek","Prix d'une bière","Soirée","fs","Bières artisanales brassées sur place autour de la grand-place."]],
+cracovie:[
+["k1","Rynek Główny et Halle aux draps","Gratuit","1 h","gi","La plus grande place médiévale d'Europe."],
+["k2","Basilique Notre-Dame et le hejnał","Gratuit dehors","20 min","gix","À chaque heure, un trompettiste joue depuis la tour et s'interrompt en pleine note."],
+["k3","Mine de sel de Wieliczka","143 zł (≈ 34 €)","3 h","ci","Chapelles sculptées dans le sel, 14 °C. Billets sur bilety.kopalnia.pl."],
+["k4","Colline du Wawel","Gratuit (cours)","1-2 h","gi","Château et cathédrale royale, intérieurs payants."],
+["k5","Dragon du Wawel","Gratuit","10 min","gx","La statue au pied du Wawel crache du feu toutes les quelques minutes."],
+["k6","Kazimierz","Gratuit","2-3 h","gi","Ancien quartier juif : synagogues, cours cachées, bars dans les caves."],
+["k7","Usine de Schindler","≈ 15 €","2 h","ci","Musée sur Cracovie sous l'occupation, très bien fait. Réserver."],
+["k8","Musée souterrain du Rynek","≈ 15 €","1 h 30","cx","Les fondations médiévales sous la grand-place."],
+["k9","Nowa Huta","Gratuit","2-3 h","gx","Le quartier modèle communiste, en tram."],
+["k10","Auschwitz-Birkenau","Gratuit / guide payant","Journée","c","Réservation obligatoire sur auschwitz.org. Entrées 7h30-14h en décembre, ~1h30 de route. Journée lourde mais importante."],
+["k11","Zapiekanka place Nowy","≈ 4 €","20 min","f","La demi-baguette gratinée, star de la street food."],
+["k12","Marché de Noël du Rynek","Gratuit","1-2 h","gfs","Stands 10h-20h, food jusqu'à 22h."],
+["k13","Bars des cours de Kazimierz","Prix d'une bière","Soirée","fsx","Bars cachés dans les cours et les caves."]],
+jasna:[
+["j1","Journée de ski à Jasná","≈ 60-70 € (à vérifier)","Journée","i","Plus grande station de Slovaquie, beaucoup de pistes faciles."],
+["j2","Location du matériel","≈ 25 €","30 min","","Skis, chaussures et casque, dès le mercredi soir."],
+["j3","Tatralandia","≈ 25-35 € (à vérifier)","2-3 h","cis","Parc aquatique thermal à Liptovský Mikuláš, bassins chauds en plein air."],
+["j4","Bešeňová","Payant","2-3 h","c","Autres bains thermaux, à ~20 min de Liptovský Mikuláš."],
+["j5","Montée au sommet du Chopok","Payant","1-2 h","x","Télécabine jusqu'en haut pour la vue sur les Tatras, si le temps est dégagé."],
+["j6","Après-ski au pied des pistes","Prix d'un verre","1-2 h","fs","Jasná est la station la plus animée du pays."],
+["j7","Halušky dans une koliba","≈ 10 €","1 h","cf","Le plat national dans un restaurant de montagne en bois."],
+["j8","Centre de Liptovský Mikuláš","Gratuit","45 min","g","Petite place centrale, avant le train de nuit."]],
+prague:[
+["p1","Pont Charles au lever du soleil","Gratuit","45 min","gi","Désert et magique tôt le matin, bondé après 10h."],
+["p2","Château de Prague","450 CZK (≈ 18 €)","2-3 h","ci","Cathédrale Saint-Guy, palais, ruelle d'Or. Bâtiments 9h-16h en hiver."],
+["p3","Horloge astronomique","Gratuit","15 min","gi","Spectacle à chaque heure."],
+["p4","Tour de l'hôtel de ville","≈ 10 €","45 min","x","La meilleure vue sur la place de la Vieille-Ville et le marché."],
+["p5","Marché de la Vieille-Ville","Gratuit","1 h","gfis","Grand sapin et jambon à la broche."],
+["p6","Marché de la place de la Paix","Gratuit","1 h","gfsx","Plus local, à Vinohrady, devant l'église Sainte-Ludmila."],
+["p7","Malá Strana et Strahov","Gratuit","2 h","gf","Ruelles baroques, brasserie du monastère avec vue."],
+["p8","Mur John Lennon","Gratuit","15 min","g","Mur couvert de graffitis, à Malá Strana."],
+["p9","Vyšehrad","Gratuit","1-2 h","gx","Forteresse au-dessus de la Vltava, cimetière des artistes, vue sur la ville."],
+["p10","Quartier juif (Josefov)","≈ 20 €","2 h","c","Synagogues et vieux cimetière juif."],
+["p11","Tête de Kafka","Gratuit","10 min","gx","Sculpture géante en miroirs qui tourne, près de Národní třída."],
+["p12","Hospoda Lokál","≈ 2 € la bière","Soirée","fs","Bière pression et cuisine tchèque, valeur sûre."]],
+vienne:[
+["v1","Château de Schönbrunn","28 € (appartements)","2 h","ci","Parc gratuit, marché de Noël devant. Réserver sur schoenbrunn.at."],
+["v2","Marché de la Rathausplatz","Gratuit","1-2 h","gfis","Le plus grand de Vienne, avec patinoire géante."],
+["v3","Cathédrale Saint-Étienne","Gratuit (nef)","30 min","gci","Au cœur de la ville, station Stephansplatz."],
+["v4","Café Central ou Sacher","≈ 5-10 €","1 h","cf","Sachertorte ou Apfelstrudel dans un café viennois."],
+["v5","Grande roue du Prater","≈ 15 €","45 min","x","La grande roue historique, vue sur Vienne."],
+["v6","Belvédère et Le Baiser de Klimt","≈ 20 €","1 h 30","c","Le tableau le plus célèbre de Vienne."],
+["v7","Marché du Spittelberg","Gratuit","1 h","gfsx","Petit marché de Noël dans des ruelles Biedermeier, plus artisanal."],
+["v8","Maison Hundertwasser","Gratuit dehors","20 min","gx","Immeuble coloré et biscornu."],
+["v9","Naschmarkt","Gratuit","1 h","gf","Grand marché alimentaire (fermé le dimanche)."],
+["v10","Wiener Schnitzel chez Figlmüller","≈ 20 €","1 h","cf","Le plus célèbre, mieux vaut réserver."]]
+};
+
+const GQ=[
+["Il faut quels papiers ?","La carte d'identité suffit partout (Union européenne), si elle n'est pas expirée. Prenez la carte européenne d'assurance maladie si vous l'avez."],
+["Le téléphone marche à l'étranger ?","Oui, comme en France : appels, SMS et internet inclus dans l'Union européenne."],
+["Il faut un adaptateur ?","Non, mêmes prises qu'en France partout."],
+["Il y a un décalage horaire ?","Non, même heure qu'en France."],
+["Quelle monnaie où ?","Euro en Allemagne, Slovaquie et Autriche. Zloty (PLN) en Pologne, couronne (CZK) en Tchéquie."],
+["Le terminal propose de payer en euros ?","Refusez toujours et payez en monnaie locale : la conversion proposée est plus chère."],
+["Combien de cash garder ?","20-30 € ou l'équivalent, pour les petits stands, bars et toilettes. Distributeur de banque uniquement."],
+["On laisse un pourboire ?","Environ 10 % au resto, ou on arrondit. En Allemagne et en Autriche, on annonce le total en payant."],
+["L'eau du robinet se boit ?","Oui dans ces villes. En Pologne, beaucoup préfèrent l'eau en bouteille."],
+["Il fera quel temps ?","Entre -5 et +5 °C, plus froid dans les Tatras. Couches : thermique, pull, doudoune."],
+["Les toilettes sont payantes ?","Souvent dans les gares et les marchés : gardez quelques pièces."],
+["Les pickpockets ?","Surtout dans les marchés et les transports bondés : sac bandoulière devant soi."],
+["Et si on rate un train ?","Guichet ou appli de la compagnie tout de suite : un échange est souvent possible avec un supplément."],
+["La batterie fond avec le froid ?","Oui : téléphone et batterie dans une poche intérieure, recharge tous les soirs."],
+["Bolt marche partout ?","Dans les grandes villes du voyage oui. En montagne, comptez sur les bus."],
+["On peut boire dehors ?","Au marché de Noël oui. Ailleurs, c'est souvent interdit en Pologne et en Tchéquie : évitez la canette dans la rue."],
+["Les magasins le dimanche ?","Souvent fermés en Allemagne, Autriche et Pologne. Gares, restos et marchés restent ouverts."]
+];
+
+const TODO=[
+["Nuit du 12 au 13 à Wrocław (le Starter III n'est réservé que pour le 11)","t0"],["Logement Cracovie (13 → 16) : réservé ?","t00"],
+["Billet 24 h AB Berlin, mercredi à l'arrivée (×2)","t1"],["Créneau Reichstag sur bundestag.de","t2"],["Billet 24 h AB Berlin, jeudi 9h30 (×2)","t3"],
+["Train Wrocław → Cracovie (dim. 13, 9h10)","t4"],["Créneau Wieliczka sur bilety.kopalnia.pl","t5"],["FlixBus Cracovie → Poprad (mer. 16)","t6"],
+["Logement Jasná : Apartmány Perly (16-17)","t7"],["Train de nuit : départ depuis Liptovský Mikuláš, couchette vérifiée","t8"],
+["Adresse et numéro de Thomas","t9"],["Train Prague → Vienne (dim. 20, ~7h37)","t10"],["St Christopher's : chambre double privée confirmée","t11"],
+["Vol retour : bagage cabine vérifié pour le sac de 30-40 L","t12"],["Navette Beauvais → Paris","t13"],["Prévenir les hôtes de l'heure d'arrivée","t14"]
+];
+
+const LEX=[["Français","Allemand","Polonais","Slovaque","Tchèque"],
+["Bonjour","Hallo / Grüß Gott (AT)","Dzień dobry [djègne dobry]","Dobrý deň [dobri dègne]","Dobrý den [dobri dèn]"],
+["Merci","Danke","Dziękuję [djinkouyè]","Ďakujem [diakouyèm]","Děkuji [diékouyi]"],
+["Santé !","Prost !","Na zdrowie !","Na zdravie !","Na zdraví !"],
+["L'addition, s'il vous plaît","Die Rechnung, bitte","Poproszę rachunek","Zaplatím, prosím","Zaplatím, prosím"],
+["Excusez-moi","Entschuldigung","Przepraszam","Prepáčte","Promiňte"],
+["Combien ?","Wie viel?","Ile?","Koľko?","Kolik?"],
+["Oui / Non","Ja / Nein","Tak / Nie","Áno / Nie","Ano / Ne"]];
+
+const SAC=["Carte d'identité et carte bancaire","Téléphone, batterie externe, câble","Billets en capture d'écran","Chargeur et ordinateur","Maillot de bain (Tatralandia)","Gants, bonnet, écharpe","Haut et collant thermiques","Surpantalon pour le ski","Trousse de toilette (liquides 100 ml)","Linge sale à part"];
+const RATE={EUR:1,PLN:4.2,CZK:25};
+
+/* ---------- État : programme modifiable ---------- */
+let plan=store.get("plan1",null);
+if(!plan||plan.length!==DAYS.length)plan=DAYS.map(d=>d.items.map(([t,w])=>({t,w})));
+const savePlan=()=>store.set("plan1",plan);
+const mins=t=>{const s=String(t).toLowerCase();let m=s.match(/(\d{1,2})\s*h\s*(\d{0,2})/);if(m)return(+m[1]<5?+m[1]+24:+m[1])*60+(+m[2]||0);
+ const K=[["aube",420],["fin d",990],["après",840],["ap.",840],["matin",540],["midi",720],["journée",600],["soir",1140],["nuit",1290]];for(const[k,v]of K)if(s.includes(k))return v;return 9999};
+
+let cur=(()=>{const t=localISO(new Date());const i=DAYS.findIndex(x=>x.d===t);return i>=0?i:(t<DAYS[0].d?0:DAYS.length-1)})();
+let editing=false,ideaCity="berlin",ideaFilter="",pending=null;
+
+function routeHTML(city){
+ const idx=city==="paris"?(cur===0?-1:6):ORDER.indexOf(city);let h='<div class="route">';
+ ORDER.forEach((c,i)=>{if(i)h+=`<i class="${i<=idx?"done":""}"></i>`;h+=`<span class="${i<idx?"done":i===idx?"now":""}" style="--c:${C[c]}"></span>`});
+ return h+'</div><div class="rlab"><span>Berlin</span><span>Wrocław</span><span>Cracovie</span><span>Jasná</span><span>Prague</span><span>Vienne</span></div>';
+}
+function renderToday(){
+ const d=DAYS[cur],col=C[d.c],name=d.c==="paris"?"Paris":CITIES[d.c].n;
+ const label=localISO(new Date())===d.d?"Aujourd'hui":"Jour "+(cur+1)+" / 14";
+ const items=plan[cur];
+ $("today").innerHTML=`<article class="ticket ${editing?"editing":""}" style="--c:${col}">
+  <div class="head"><div><span style="opacity:.85;font-weight:600">${label}</span><h2>${name}</h2></div><div class="d">${d.j} déc.<small>${d.t}</small></div></div>
+  ${routeHTML(d.c)}<div class="perf"></div>
+  <ol class="tl">${items.map((x,i)=>`<li><div><time>${esc(x.t)}</time><input class="ti" data-i="${i}" value="${esc(x.t)}" aria-label="Heure"></div><div>${esc(x.w)}${x.a?`<div class="added">✦ ajouté</div>`:""}</div><div class="ed"><button data-a="up" data-i="${i}" aria-label="Monter">↑</button><button data-a="down" data-i="${i}" aria-label="Descendre">↓</button><button data-a="del" data-i="${i}" aria-label="Supprimer">✕</button></div></li>`).join("")||'<li><div></div><div class="k">Rien de prévu.</div></li>'}</ol>
+  <div class="addf"><input id="newT" placeholder="Heure" style="width:90px"><input id="newW" placeholder="Ajouter une activité" style="flex:1"><button class="btn" id="newAdd">Ajouter</button></div>
+  <div class="night"><span>Nuit</span><b>${d.n}</b></div></article>
+  <div class="row"><button class="btn" id="edit">${editing?"✓ Terminé":"✎ Modifier le programme"}</button>${d.c!=="paris"?`<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="#idees" id="toIdeas">✦ Idées à ${name}</a>`:""}</div>`;
+ const extra=[];
+ if(d.c!=="paris"){const c=CITIES[d.c];extra.push(`<div class="card"><h3>Pour se déplacer</h3><dl class="kv">${c.tr.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p style="margin:12px 0 0"><a href="#${d.c}">Tout sur ${c.n} →</a></p></div>`)}
+ if(d.d==="2026-12-09")extra.unshift('<div class="alert"><b>Ce matin :</b> réserver la coupole du Reichstag sur bundestag.de (gratuit) pour ce soir ou demain soir.</div>');
+ if(d.d==="2026-12-17")extra.unshift('<div class="alert"><b>Train de nuit :</b> depuis Liptovský Mikuláš vers 0h30. Vérifiez l\'heure sur le billet.</div>');
+ if(d.d==="2026-12-20")extra.unshift('<div class="alert"><b>Ce soir :</b> horaire du train de l\'aéroport sur oebb.at, réveil vers 4h.</div>');
+ $("todayExtra").innerHTML=extra.join("");
+}
+function renderItin(){
+ $("itin").innerHTML=DAYS.map((d,i)=>`<li data-i="${i}"><div class="dt">${d.j.split(" ")[1]}<small>${d.j.split(" ")[0]}</small></div><div><b>${d.t}</b><div class="k">${plan[i].length} étapes · nuit : ${d.n}</div></div><span class="tag" style="--c:${C[d.c]}">${d.c==="paris"?"Paris":CITIES[d.c].n}</span></li>`).join("");
+ const got=store.get("legs",{});
+ document.querySelector("#legs tbody").innerHTML=LEGS.map(l=>`<tr><td class="nw" data-l="Date">${l[0]}</td><td data-l="Trajet">${l[1]}</td><td class="nw" data-l="Horaires">${l[2]}</td><td class="nw" data-l="Prix">${l[3]}</td><td data-l="Pris"><input type="checkbox" data-leg="${l[4]}" aria-label="Billet pris" ${got[l[4]]?"checked":""}></td></tr>`).join("");
+}
+const inPlan=name=>plan.some(day=>day.some(x=>x.w===name));
+function actList(key,filter){
+ const col=C[key];
+ const list=ACTS[key].filter(a=>!filter||a[4].includes(filter));
+ return `<ul class="acts" style="--c:${col}">${list.map(a=>`<li><span class="n">${a[1]}</span><span class="p">${a[2]}</span><div class="d">${a[5]}</div><div class="m"><span class="k">⏱ ${a[3]}</span>${[...a[4]].map(t=>`<span class="tag" style="--c:${col}">${T[t]}</span>`).join("")}${inPlan(a[1])?'<span class="in">✓ au programme</span>':""}<button class="btn" data-add="${key}:${a[0]}">+ Ajouter</button></div></li>`).join("")||'<li class="k">Aucune idée avec ce filtre.</li>'}</ul>`;
+}
+function renderCity(key){
+ const c=CITIES[key],col=C[key];
+ $("citybar").innerHTML=ORDER.map(k=>`<a href="#${k}" style="--c:${C[k]}" class="${k===key?"on":""}">${CITIES[k].n}</a>`).join("");
+ $("city").innerHTML=`<div class="vhead" style="--c:${col}"><h2>${c.n}</h2><p>${c.p}</p></div>
+ <div class="grid2"><div class="card"><h3>On dort où</h3><dl class="kv"><dt>Logement</dt><dd><b>${c.acc[0]}</b></dd><dt>Adresse</dt><dd>${c.acc[1]}</dd><dt>Prix</dt><dd>${c.acc[2]}</dd><dt>À savoir</dt><dd>${c.acc[3]}</dd></dl></div>
+ <div class="card"><h3>Argent et applis</h3><p style="margin:0 0 10px">${c.money}</p><div class="apps">${c.apps.map(a=>`<span>${a}</span>`).join("")}</div></div></div>
+ <div class="card"><h3>Transports</h3><dl class="kv">${c.tr.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>
+ <div class="card"><h3>À faire à ${c.n}</h3><p class="k" style="margin-top:0">Prix indicatifs, à vérifier sur place.</p>${actList(key,"")}</div>
+ <div class="card"><h3>À manger</h3><p style="margin:0">${c.food}</p></div>
+ <div class="card"><h3>Questions sur ${c.n}</h3>${c.qs.map(([q,a])=>`<details class="q"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
+}
+function renderIdeas(){
+ $("ideabar").innerHTML=ORDER.map(k=>`<button style="--c:${C[k]}" class="${k===ideaCity?"on":""}" data-city="${k}">${CITIES[k].n}</button>`).join("");
+ $("filters").innerHTML=`<button class="${ideaFilter?"":"on"}" data-f="">Tout</button>`+Object.entries(T).map(([k,v])=>`<button class="${ideaFilter===k?"on":""}" data-f="${k}">${v}</button>`).join("");
+ $("ideas").innerHTML=actList(ideaCity,ideaFilter);
+}
+function renderPlus(sub){
+ let h="";
+ if(sub==="questions")h=`<div class="card"><h3>Toutes les questions</h3>${GQ.map(([q,a])=>`<details class="q"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
+ if(sub==="checklist"){const done=store.get("todo",{});h=`<div class="card"><h3>À faire</h3>${TODO.map(([t,k])=>`<label class="chk ${done[k]?"done":""}"><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}><span>${t}</span></label>`).join("")}</div>`}
+ if(sub==="lexique")h=`<div class="card"><h3>Lexique de survie</h3><div style="overflow-x:auto"><table class="stack"><thead><tr>${LEX[0].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${LEX.slice(1).map(r=>`<tr>${r.map((x,i)=>i?`<td data-l="${LEX[0][i]}">${x}</td>`:`<td data-l=""><b>${x}</b></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+ if(sub==="urgences")h=`<div class="card"><h3>Urgences</h3><dl class="kv"><dt>Urgences</dt><dd><b>112</b>, dans tous les pays du voyage</dd><dt>Ambassades</dt><dd>diplomatie.gouv.fr › Conseils aux voyageurs</dd><dt>Thomas</dt><dd><input id="thomas" placeholder="Numéro et adresse" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px" value="${esc(store.get("thomas",""))}"></dd></dl></div>`;
+ if(sub==="sac"){const done=store.get("sac",{});h=`<div class="card"><h3>Avant chaque départ</h3><p class="k" style="margin-top:0">Décochez tout avant de repartir.</p>${SAC.map((t,i)=>`<label class="chk ${done[i]?"done":""}"><input type="checkbox" data-sac="${i}" ${done[i]?"checked":""}><span>${t}</span></label>`).join("")}<button class="btn" id="sacReset" style="margin-top:10px">Tout décocher</button></div>`}
+ if(sub==="depenses"){
+  const ex=store.get("ex",[]);let tot={Théo:0,Lana:0};ex.forEach(e=>tot[e.who]+=e.amt/RATE[e.cur]);
+  const all=tot.Théo+tot.Lana,diff=(tot.Théo-tot.Lana)/2;
+  h=`<div class="card"><h3>Dépenses partagées</h3>
+  <div class="grid2" style="margin:0 0 12px"><div><div class="k">Total</div><div class="big-n">${all.toFixed(0)} €</div></div><div><div class="k">Équilibre</div><div style="font-weight:600;font-size:18px">${Math.abs(diff)<1?"Vous êtes quittes":(diff>0?"Lana doit ":"Théo doit ")+Math.abs(diff).toFixed(2).replace(".",",")+" €"+(diff>0?" à Théo":" à Lana")}</div></div></div>
+  <form class="exf" id="exf"><input class="w" id="exW" placeholder="Quoi ? (ex. dîner Wrocław)" required><input id="exA" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant" required><select id="exC"><option>EUR</option><option>PLN</option><option>CZK</option></select><select id="exP"><option>Théo</option><option>Lana</option></select><button class="btn pri" style="--c:#0ea5e9">Ajouter</button></form>
+  <p class="k">Conversion approximative : 1 € ≈ 4,2 zł ≈ 25 CZK.</p>
+  <table><tbody>${ex.slice().reverse().map((e,i)=>`<tr><td>${esc(e.w)}<div class="k">${e.who}</div></td><td class="num">${e.amt} ${e.cur}<div class="k">${(e.amt/RATE[e.cur]).toFixed(2).replace(".",",")} €</div></td><td style="width:40px"><button class="btn" data-exdel="${ex.length-1-i}" aria-label="Supprimer" style="min-height:36px;padding:0 10px">✕</button></td></tr>`).join("")}</tbody></table></div>`;
+ }
+ $("plusBody").innerHTML=h;
+}
+
+/* ---------- Ajout depuis la banque d'idées ---------- */
+function openAdd(key,id){
+ const a=ACTS[key].find(x=>x[0]===id);pending={key,a};
+ $("dlgT").textContent=a[1];$("dlgS").textContent=CITIES[key].n+" · "+a[2]+" · "+a[3];
+ const days=DAYS.map((d,i)=>[d,i]).filter(([d])=>d.c===key);
+ const pref=days.some(([,i])=>i===cur)?cur:(days[0]?days[0][1]:cur);
+ $("dlgDay").innerHTML=DAYS.map((d,i)=>`<option value="${i}" ${i===pref?"selected":""}>${d.j} déc. · ${d.c==="paris"?"Paris":CITIES[d.c].n}</option>`).join("");
+ $("dlgTime").value=a[4].includes("s")?"Soir":"Après-midi";
+ try{$("dlg").showModal()}catch(e){$("dlg").setAttribute("open","")}
+}
+function doAdd(){
+ if(!pending)return;const di=+$("dlgDay").value,t=$("dlgTime").value.trim()||"Journée",m=mins(t);
+ const day=plan[di];let pos=day.findIndex(x=>mins(x.t)>m);if(pos<0)pos=day.length;
+ day.splice(pos,0,{t,w:pending.a[1],a:1});savePlan();pending=null;$("dlg").close?$("dlg").close():$("dlg").removeAttribute("open");
+ cur=di;renderToday();renderItin();location.hash="aujourdhui";
+}
+
+function route(){
+ let h=(location.hash||"#aujourdhui").slice(1);let view=h;
+ const plusSubs=["questions","depenses","checklist","lexique","urgences","sac"];
+ if(ORDER.includes(h))view="ville";if(plusSubs.includes(h))view="plus";
+ if(!["aujourdhui","itineraire","ville","idees","plus"].includes(view))view="aujourdhui";
+ document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+view));
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
+ if(view==="ville"){const k=ORDER.includes(h)?h:"berlin";renderCity(k);document.querySelector('#tabs a[data-v="ville"]').href="#"+k}
+ if(view==="idees")renderIdeas();
+ if(view==="plus")renderPlus(plusSubs.includes(h)?h:"questions");
+ window.scrollTo(0,0);
+}
+
+/* ---------- Événements ---------- */
+$("prev").addEventListener("click",()=>{if(cur>0){cur--;renderToday()}});
+$("next").addEventListener("click",()=>{if(cur<DAYS.length-1){cur++;renderToday()}});
+$("now").addEventListener("click",()=>{const t=localISO(new Date());const i=DAYS.findIndex(x=>x.d===t);cur=i>=0?i:(t<DAYS[0].d?0:DAYS.length-1);renderToday()});
+$("v-aujourdhui").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="edit"){editing=!editing;renderToday();return}
+ if(b.id==="newAdd"){const w=$("newW").value.trim();if(!w)return;const t=$("newT").value.trim()||"Journée",m=mins(t),day=plan[cur];let p=day.findIndex(x=>mins(x.t)>m);if(p<0)p=day.length;day.splice(p,0,{t,w,a:1});savePlan();renderToday();renderItin();return}
+ const i=+b.dataset.i,day=plan[cur];
+ if(b.dataset.a==="up"&&i>0)[day[i-1],day[i]]=[day[i],day[i-1]];
+ if(b.dataset.a==="down"&&i<day.length-1)[day[i+1],day[i]]=[day[i],day[i+1]];
+ if(b.dataset.a==="del")day.splice(i,1);
+ if(b.dataset.a){savePlan();renderToday();renderItin()}
+});
+$("v-aujourdhui").addEventListener("change",e=>{if(e.target.classList.contains("ti")){plan[cur][+e.target.dataset.i].t=e.target.value.trim()||"—";savePlan()}});
+$("v-aujourdhui").addEventListener("click",e=>{if(e.target.id==="toIdeas"){ideaCity=DAYS[cur].c}});
+$("itin").addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;cur=+li.dataset.i;renderToday();location.hash="aujourdhui"});
+$("legs").addEventListener("change",e=>{const k=e.target.dataset.leg;if(!k)return;const g=store.get("legs",{});g[k]=e.target.checked;store.set("legs",g)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){const[k,id]=b.dataset.add.split(":");openAdd(k,id)}});
+$("ideabar").addEventListener("click",e=>{const b=e.target.closest("button");if(b){ideaCity=b.dataset.city;renderIdeas()}});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){ideaFilter=b.dataset.f;renderIdeas()}});
+$("dlgOk").addEventListener("click",doAdd);
+$("dlgNo").addEventListener("click",()=>{pending=null;$("dlg").close?$("dlg").close():$("dlg").removeAttribute("open")});
+$("plusBody").addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.k){const g=store.get("todo",{});g[t.dataset.k]=t.checked;store.set("todo",g);t.closest("label").classList.toggle("done",t.checked)}
+ if(t.dataset.sac!==undefined){const g=store.get("sac",{});g[t.dataset.sac]=t.checked;store.set("sac",g);t.closest("label").classList.toggle("done",t.checked)}
+ if(t.id==="thomas")store.set("thomas",t.value);
+});
+$("plusBody").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="sacReset"){store.set("sac",{});renderPlus("sac")}
+ if(b.dataset.exdel!==undefined){const ex=store.get("ex",[]);ex.splice(+b.dataset.exdel,1);store.set("ex",ex);renderPlus("depenses")}
+});
+$("plusBody").addEventListener("submit",e=>{
+ e.preventDefault();const amt=parseFloat($("exA").value);if(!(amt>0))return;
+ const ex=store.get("ex",[]);ex.push({w:$("exW").value.trim(),amt,cur:$("exC").value,who:$("exP").value});store.set("ex",ex);renderPlus("depenses");
+});
+window.addEventListener("hashchange",route);
+
+renderToday();renderItin();route();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
