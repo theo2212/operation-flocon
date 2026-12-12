@@ -232,8 +232,8 @@ const DAYS=[
 {d:"2026-12-09",j:"Mer. 9",c:"berlin",t:"Berlin, côté Est",items:[["9h00","Arrivée à la gare routière ZOB. Billet 24 h AB (11,20 €) dans BVG Tickets"],["9h30","Métro ou Bolt jusqu'à l'Upper Room Hotel (Kurfürstendamm), sacs à la réception, petit déj'"],["10h30","U-Bahn U1 depuis Kurfürstendamm → Warschauer Straße (~30 min)"],["11h00","East Side Gallery et pont Oberbaum"],["12h30","Déjeuner à Friedrichshain ou Kreuzberg"],["14h00","Gendarmenmarkt et son marché de Noël"],["15h00","Mémorial de l'Holocauste, puis porte de Brandebourg au coucher du soleil (~16h)"],["16h30","Retour à l'hôtel : check-in (dès 15h), douche, sieste"],["19h30","Marché de Noël de la Breitscheidplatz et KaDeWe"]],n:"Upper Room Hotel"},
 {d:"2026-12-10",j:"Jeu. 10",c:"berlin",t:"Mitte et le Mur",items:[["9h30","Racheter un billet 24 h AB (il couvre aussi vendredi matin)"],["10h00","Île aux Musées et Berliner Dom"],["12h00","Alexanderplatz, tour de la télé, marché du Roten Rathaus"],["14h30","Topographie de la Terreur et Checkpoint Charlie"],["Soir","Reichstag si créneau réservé, puis marché du RAW et bars de Friedrichshain"]],n:"Upper Room Hotel"},
 {d:"2026-12-11",j:"Ven. 11",c:"wroclaw",t:"Cap sur la Pologne",items:[["7h45","Check-out, S-Bahn S5 ou S7 depuis Zoologischer Garten ou Savignyplatz → Ostkreuz (~25 min)"],["8h28","Train Berlin Ostkreuz → Wrocław Główny, via Dresde et Görlitz"],["13h53","Arrivée, sacs au Starter III (check-in dès 14h)"],["14h30","Chasse aux nains en bronze dans la vieille ville"],["Soir","Ostrów Tumski et l'allumeur de réverbères, puis marché de Noël"]],n:"Starter III"},
-{d:"2026-12-12",j:"Sam. 12",c:"wroclaw",t:"Wrocław",items:[["11h30","Check-out du Starter III (sacs à la réception)"],["Matin","Hala Targowa, île Słodowa, cafés de Nadodrze"],["Midi","Pierogi dans un bar mleczny"],["Soir","Rynek et place Solny illuminés, grzaniec"]],n:"⚠ Nuit à réserver"},
-{d:"2026-12-13",j:"Dim. 13",c:"cracovie",t:"Cracovie",items:[["9h10","Train direct Wrocław → Kraków Główny"],["11h56","Arrivée. Tram ou Bolt (~15 min) jusqu'au studio, sacs"],["Après-midi","Rynek Główny, Halle aux draps, marché de Noël"]],n:"Old Town Stage"},
+{d:"2026-12-12",j:"Sam. 12",c:"wroclaw",t:"Wrocław",items:[["11h30","Check-out du Starter III (sacs à la réception)"],["Matin","Hala Targowa, île Słodowa, cafés de Nadodrze"],["Midi","Pierogi dans un bar mleczny"],["Après-midi","Marché de Noël du Rynek, pierogi"],["17h10","Train Wrocław Gł. → Kraków Gł. (73,72 zł à 2)"],["~20h","Arrivée à Cracovie"]],n:"⚠ Nuit du 12 à Cracovie à réserver"},
+{d:"2026-12-13",j:"Dim. 13",c:"cracovie",t:"Cracovie",items:[["Matin","Check-out de la nuit du 12, sacs à la consigne ou chez l'hôte"],["15h00","Check-in Old Town Stage (al. Krasińskiego 20)"],["Après-midi","Rynek Główny, Halle aux draps, marché de Noël"]],n:"Old Town Stage"},
 {d:"2026-12-14",j:"Lun. 14",c:"cracovie",t:"Sous terre et royal",items:[["Matin","Mine de sel de Wieliczka (train 20-25 min)"],["Après-midi","Colline du Wawel et bords de la Vistule"],["Soir","Lessive, dîner"]],n:"Old Town Stage"},
 {d:"2026-12-15",j:"Mar. 15",c:"cracovie",t:"Kazimierz",items:[["Journée","Kazimierz et Podgórze : synagogues, cours cachées"],["Soir","Zapiekanka place Nowy, bars des cours. Sacs prêts pour le ski"]],n:"Old Town Stage"},
 {d:"2026-12-16",j:"Mer. 16",c:"jasna",t:"Montée au ski",items:[["Matin","FlixBus Cracovie → Poprad (~3 h)"],["Midi","Train Poprad → Liptovský Mikuláš, puis bus → Jasná"],["Fin d'ap.-m.","Check-in au pied des pistes, location du matériel"],["Soir","Après-ski et dîner : halušky, kapustnica"]],n:"Apartmány Perly"},
@@ -247,7 +247,7 @@ const DAYS=[
 const LEGS=[
 ["Mar. 8","Paris Porte Maillot → Berlin ZOB","20h25 → 9h00","FlixBus","bus"],
 ["Ven. 11","Berlin Ostkreuz → Wrocław Gł.","8h28 → 13h53","95,98 € à 2","w"],
-["Dim. 13","Wrocław Gł. → Kraków Gł.","9h10 → 11h56","~91 € à 2","kr"],
+["Sam. 12","Wrocław Gł. → Kraków Gł.","17h10 → ~20h","73,72 zł à 2 (~17,50 €)","kr"],
 ["Mer. 16","Kraków → Poprad (FlixBus), train → Liptovský Mikuláš, bus → Jasná","matin → fin d'ap.-m.","~40 €/pers.","j"],
 ["Jeu. 17","Liptovský Mikuláš → Praha hl.n. (nuit)","~0h30 → ~7h30","45,80 € à 2","n"],
 ["Dim. 20","Praha hl.n. → Wien Hbf","~7h37 → 11h49","~15-30 €/pers.","v"],
@@ -263,7 +263,7 @@ berlin:{n:"Berlin",p:"Allemagne · 9 → 11 déc.",acc:["Upper Room Hotel Kurfü
  tr:[["Ticket conseillé","Billet 24 h zone AB, 11,20 €. Un mercredi à l'arrivée, un jeudi vers 9h30"],["Billet simple","4 € (AB), valable 2 h dans un sens"],["Composter ?","Appli : non. Billet papier : oui, dans les machines du quai"],["Arrivée","ZOB → hôtel : Bolt ~10 min, ou métro (itinéraire dans Booking › Obtenir l'itinéraire)"],["Départ ven. 11","Partir vers 7h45 : S-Bahn S5 ou S7 depuis Zoologischer Garten ou Savignyplatz → Ostkreuz (~25 min)"]],
  food:"Currywurst à un stand, döner (Mustafa's à Kreuzberg), Glühwein et Bratwurst au marché.",
  qs:[["On peut entrer dans le Reichstag sans réserver ?","Non : inscription sur bundestag.de pour un créneau, puis carte d'identité à l'entrée. Gratuit, dernière entrée 21h45."],["On peut déposer les sacs le matin ?","Demandez à la réception en arrivant : le check-in n'est qu'à partir de 15h."],["Pourquoi on paie une tasse au marché ?","C'est la consigne (Pfand) : rendez la tasse pour être remboursés, ou gardez-la."],["On traverse au rouge ?","Non, même sans voiture : mal vu, et amende possible."],["Les contrôles, c'est fréquent ?","Oui, par des contrôleurs en civil. Sans billet valable, environ 60 €."]]},
-wroclaw:{n:"Wrocław",p:"Pologne · 11 → 13 déc.",acc:["Starter III (nuit du 11 au 12) · nuit du 12 à réserver","Adresse dans l'appli Booking","61,78 € la nuit du 11","Arrivée dès 14h, départ avant 11h30"],
+wroclaw:{n:"Wrocław",p:"Pologne · 11 → 12 déc.",acc:["Starter III (nuit du 11 au 12)","Adresse dans l'appli Booking","61,78 € la nuit du 11","Arrivée dès 14h, départ avant 11h30"],
  money:"Zloty (PLN), 1 € ≈ 4,2 zł. Toujours payer en zlotys quand le terminal propose « en euros ».",apps:["Jakdojade","Bolt","PKP Intercity","Google Maps"],
  tr:[["Ticket conseillé","Aucun : le centre se fait à pied (Rynek à ~20 min)"],["Si besoin","Tram : ticket dans Jakdojade. Bolt pour pas cher"],["Départ dim. 13","Train de 9h10 depuis Wrocław Główny"]],
  food:"Pierogi dans un bar mleczny, oscypek grillé à la confiture d'airelles, grzaniec, bières artisanales autour du Rynek.",
@@ -395,9 +395,9 @@ const GQ=[
 ];
 
 const TODO=[
-["Nuit du 12 au 13 à Wrocław (le Starter III n'est réservé que pour le 11)","t0"],["Logement Cracovie (13 → 16) : réservé ?","t00"],
+["Nuit du 12 à Cracovie à réserver (ou ajouter une nuit à l'Old Town Stage)","t0"],["Logement Cracovie (13 → 16) : réservé ?","t00"],
 ["Billet 24 h AB Berlin, mercredi à l'arrivée (×2)","t1"],["Créneau Reichstag sur bundestag.de","t2"],["Billet 24 h AB Berlin, jeudi 9h30 (×2)","t3"],
-["Train Wrocław → Cracovie (dim. 13, 9h10)","t4"],["Créneau Wieliczka sur bilety.kopalnia.pl","t5"],["FlixBus Cracovie → Poprad (mer. 16)","t6"],
+["Train Wrocław → Cracovie : pris pour le sam. 12, 17h10","t4"],["Créneau Wieliczka sur bilety.kopalnia.pl","t5"],["FlixBus Cracovie → Poprad (mer. 16)","t6"],
 ["Logement Jasná : Apartmány Perly (16-17)","t7"],["Train de nuit : départ depuis Liptovský Mikuláš, couchette vérifiée","t8"],
 ["Adresse et numéro de Thomas","t9"],["Train Prague → Vienne (dim. 20, ~7h37)","t10"],["St Christopher's : chambre double privée confirmée","t11"],
 ["Vol retour : bagage cabine vérifié pour le sac de 30-40 L","t12"],["Navette Beauvais → Paris","t13"],["Prévenir les hôtes de l'heure d'arrivée","t14"]
